@@ -130,6 +130,8 @@ The styles come with the app's CSS isolation bundle (`{YourAssembly}.styles.css`
 ```
 
 To highlight matches, render `r.Segments` in `ItemTemplate`; `samples/Searchus.Demo.MudBlazor` shows how.
+`ItemTemplate` gets only the item, so the sample keeps the last results in a dictionary keyed by item.
+Equal items (duplicate strings, records with equal values) share a key: build it with `DistinctBy(r => r.Item)` or `TryAdd`, not a bare `ToDictionary`.
 
 ## Performance
 

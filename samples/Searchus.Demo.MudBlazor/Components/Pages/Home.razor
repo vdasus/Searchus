@@ -65,6 +65,7 @@
     private readonly FuzzySearcher<string> pathSearcher = new(p => p);
 
     // MudAutocomplete passes only the item to ItemTemplate: keep the last results to look up its match positions.
+    // Equal items (duplicate strings, records with equal values) share a key: DistinctBy keeps the first, best-scored one.
     private Dictionary<City, FuzzyResult<City>> cityResults = [];
     private Dictionary<string, FuzzyResult<string>> pathResults = [];
 
@@ -74,14 +75,14 @@
     private Task<IEnumerable<City>> SearchCities(string? text, CancellationToken token)
     {
         var results = citySearcher.Search(Cities, text);
-        cityResults = results.ToDictionary(r => r.Item);
+        cityResults = results.DistinctBy(r => r.Item).ToDictionary(r => r.Item);
         return Task.FromResult(results.Select(r => r.Item));
     }
 
     private Task<IEnumerable<string>> SearchPaths(string? text, CancellationToken token)
     {
         var results = pathSearcher.Search(Paths, text).Take(20).ToList();
-        pathResults = results.ToDictionary(r => r.Item);
+        pathResults = results.DistinctBy(r => r.Item).ToDictionary(r => r.Item);
         return Task.FromResult(results.Select(r => r.Item));
     }
 
@@ -105,7 +106,6 @@
             paths[i] = string.Join(separator, [root, .. parts, file]);
         }
 
-        // Duplicate paths would break the results dictionary.
-        return paths.Distinct().ToArray();
+        return paths;
     }
 }
