@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+    <Description>fzf-style fuzzy search for .NET: subsequence matching with fzf scoring, ranking and match positions for highlighting. UI-independent core of Searchus.</Description>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Buffers" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Searchus.Tests" />
+  </ItemGroup>
+</Project>

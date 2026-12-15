@@ -11,7 +11,7 @@ No code yet. Planned: one solution; `dotnet build`, `dotnet test`; BenchmarkDotN
 - **Runtime / SDK**: planned TFMs `netstandard2.0` + `net8.0` (core), `net462` + `net8.0-windows` (WinForms, WPF), `net8.0` (Blazor); Avalonia version unknown (latest stable). SDK version: unknown (no `global.json` yet)
 - **Tools**: `dotnet` CLI, `git`, `gh`
 - **Services**: GitHub `github.com/vdasus/Searchus` (public); nuget.org for publishing
-- **Configuration**: nuget.org Trusted Publishing policy for this repository (planned); fallback repository secret `NUGET_API_KEY`
+- **Configuration**: nuget.org Trusted Publishing policy (active since 2026-12-15): user `vdasus`, repository `vdasus/Searchus`, workflow `publish.yml`, scope push new packages and versions, glob `Searchus*`; fallback repository secret `NUGET_API_KEY`
 - **Deploy target**: nuget.org, published by GitHub Actions on tag `vX.Y.Z` (planned)
 
 ## Project wiki
