@@ -20,7 +20,6 @@ public partial class FuzzyComboBox<TItem>
 
     private readonly string _listId = $"searchus-{Guid.NewGuid():N}";
     private FuzzyFilter<TItem>? _filter;
-    private IEnumerable<TItem>? _items;
     private Func<TItem, string?>? _textSelector;
     private Func<TItem, string?>[]? _searchFields;
     private Virtualize<FuzzyResult<TItem>>? _virtualize;
@@ -72,16 +71,18 @@ public partial class FuzzyComboBox<TItem>
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (_filter is null || !ReferenceEquals(_items, Items) || _textSelector != TextSelector || _searchFields != SearchFields)
+        if (_filter is null || _textSelector != TextSelector || _searchFields != SearchFields)
         {
-            _items = Items;
             _textSelector = TextSelector;
             _searchFields = SearchFields;
-            _filter = new FuzzyFilter<TItem>(new FuzzySearcher<TItem>([TextOf, .. SearchFields ?? []]), Items);
-            if (_open)
-            {
-                Filter();
-            }
+            _filter = new FuzzyFilter<TItem>(new FuzzySearcher<TItem>([TextOf, .. SearchFields ?? []]));
+        }
+
+        // Copy the items on every parameter update: the parent may have changed the same collection instance.
+        _filter.Items = Items?.ToList() ?? [];
+        if (_open)
+        {
+            Filter();
         }
 
         if (!_valueSeen || !EqualityComparer<TItem?>.Default.Equals(_value, Value))

@@ -36,7 +36,7 @@ public static class FuzzySearch
             try
             {
                 listBox.Items.Clear();
-                listBox.Items.AddRange(matches.Cast<object>().ToArray());
+                listBox.Items.AddRange(matches.Cast<object?>().Where(item => item is not null).ToArray()!); // WinForms item collections reject null.
             }
             finally
             {

@@ -9,6 +9,12 @@ namespace Searchus;
 /// <remarks>Instances are immutable and thread-safe.</remarks>
 public sealed class FuzzyQuery
 {
+    /// <summary>
+    /// Queries are cut to this many characters. Longer text is never a real search, and each term costs a pass
+    /// over every item, so an unbounded query (for example sent by a client of a server-side UI) costs seconds of CPU.
+    /// </summary>
+    public const int MAX_LENGTH = 256;
+
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
     private readonly Term[] _terms;
 
@@ -19,7 +25,7 @@ public sealed class FuzzyQuery
         _terms = terms;
     }
 
-    /// <summary>The query text as given.</summary>
+    /// <summary>The query text as given, cut to <see cref="MAX_LENGTH"/> characters.</summary>
     public string Text { get; }
 
     /// <summary>The options the query was parsed with.</summary>
@@ -29,13 +35,20 @@ public sealed class FuzzyQuery
     public bool IsEmpty => _terms.Length == 0;
 
     /// <summary>Parses a query.</summary>
-    /// <param name="text">The query; null or white space gives an empty query.</param>
+    /// <param name="text">The query; null or white space gives an empty query. Characters after <see cref="MAX_LENGTH"/> are ignored.</param>
     /// <param name="options">Matching options; <see cref="FuzzyOptions.Default"/> when null.</param>
     public static FuzzyQuery Parse(string? text, FuzzyOptions? options = null)
     {
         text ??= string.Empty;
+        if (text.Length > MAX_LENGTH)
+        {
+            text = text.Substring(0, MAX_LENGTH);
+        }
+
         options ??= FuzzyOptions.Default;
-        var parts = text.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
+
+        // A repeated term cannot change which texts match; scoring it twice only costs time.
+        var parts = text.Split(Separators, StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).ToArray();
         var terms = new Term[parts.Length];
         for (var i = 0; i < parts.Length; i++)
         {

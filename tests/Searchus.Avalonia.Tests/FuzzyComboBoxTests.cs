@@ -100,13 +100,56 @@ public sealed class FuzzyComboBoxTests
         => Ui.Run(() =>
         {
             var items = new ObservableCollection<string> { "alpha" };
-            var box = new FuzzyComboBox { ItemsSource = items, Text = "be" };
+            var (window, box) = Show(new FuzzyComboBox { ItemsSource = items, Text = "be" });
             box.Results.Should().BeEmpty();
 
             items.Add("beta");
 
             box.Results.Select(r => r.Item).Should().Equal("beta");
+            window.Close();
         });
+
+    [Fact]
+    [Trait("Category", "UnitTest")]
+    [Trait("Priority", "High")]
+    public Task ItemsSource_IsObservedOnlyWhileInVisualTree()
+        => Ui.Run(() =>
+        {
+            var items = new CountingCollection { "alpha" };
+            var (window, box) = Show(new FuzzyComboBox { ItemsSource = items, Text = "be" });
+            items.Subscribers.Should().Be(1);
+
+            window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+            items.Subscribers.Should().Be(0, "a detached control must not be kept alive by the collection");
+
+            items.Add("beta");
+            window.Content = box;
+            Dispatcher.UIThread.RunJobs();
+            items.Subscribers.Should().Be(1);
+            box.Results.Select(r => r.Item).Should().Equal("beta");
+            window.Close();
+        });
+
+    private sealed class CountingCollection : ObservableCollection<string>
+    {
+        public int Subscribers { get; private set; }
+
+        public override event System.Collections.Specialized.NotifyCollectionChangedEventHandler? CollectionChanged
+        {
+            add
+            {
+                base.CollectionChanged += value;
+                Subscribers++;
+            }
+
+            remove
+            {
+                base.CollectionChanged -= value;
+                Subscribers--;
+            }
+        }
+    }
 
     [Fact]
     [Trait("Category", "UnitTest")]

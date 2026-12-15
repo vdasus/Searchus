@@ -127,4 +127,22 @@ public sealed class WinFormsTests
             OnTextUpdate(EventArgs.Empty);
         }
     }
+
+    [Fact]
+    public void Null_items_are_skipped_instead_of_throwing() => Sta.Run(() =>
+    {
+        using var form = new Form();
+        var combo = AddCombo(form);
+        var textBox = new TextBox();
+        var listBox = new ListBox();
+        form.Controls.Add(textBox);
+        form.Controls.Add(listBox);
+        string?[] items = ["abc", null, "abd"];
+
+        using var comboBinding = FuzzySearch.Attach(combo, items);
+        using var listBinding = FuzzySearch.Attach(textBox, listBox, items);
+
+        combo.Items.Cast<string>().Should().Equal("abc", "abd");
+        listBox.Items.Cast<string>().Should().Equal("abc", "abd");
+    });
 }

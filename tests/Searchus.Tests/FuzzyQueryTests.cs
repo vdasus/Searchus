@@ -88,4 +88,25 @@ public class FuzzyQueryTests
     {
         FuzzyQuery.Parse("a").IsMatch(null).Should().BeFalse();
     }
+
+    [Fact]
+    [Trait("Priority", "High")]
+    [Trait("Area", "Security")]
+    public void Query_is_cut_to_max_length()
+    {
+        var query = FuzzyQuery.Parse(new string(' ', FuzzyQuery.MAX_LENGTH) + "zzz");
+
+        query.Text.Should().HaveLength(FuzzyQuery.MAX_LENGTH);
+        query.IsEmpty.Should().BeTrue();
+        query.IsMatch("abc").Should().BeTrue();
+    }
+
+    [Fact]
+    public void Repeated_terms_are_scored_once()
+    {
+        FuzzyQuery.Parse("dir").TryScore(@"d:\dir-obs", out var once);
+        FuzzyQuery.Parse("dir dir dir").TryScore(@"d:\dir-obs", out var repeated);
+
+        repeated.Should().Be(once);
+    }
 }

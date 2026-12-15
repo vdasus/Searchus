@@ -72,6 +72,48 @@ public sealed class WpfTests
         view.Cast<Row>().Select(r => r.Name).Should().Equal("drobs", "report");
     });
 
+    [Fact]
+    [Trait("Priority", "High")]
+    public void Collection_view_helper_keeps_and_restores_application_filter() => Sta.Run(() =>
+    {
+        var view = new ListCollectionView(TestData.Strings.ToList());
+        Predicate<object> appFilter = o => (string)o != "abc";
+        view.Filter = appFilter;
+
+        FuzzyCollectionView.Apply(view, "abc").Should().Be(2);
+        view.Cast<string>().Should().Equal("abc_x", "xaxbxc");
+
+        FuzzyCollectionView.Apply(view, "abcx");
+        FuzzyCollectionView.Apply(view, null).Should().Be(3);
+        view.Filter.Should().BeSameAs(appFilter);
+        view.Cast<string>().Should().Equal("xaxbxc", "zzz", "abc_x");
+    });
+
+    [Fact]
+    public void Collection_view_helper_restores_application_sort_descriptions() => Sta.Run(() =>
+    {
+        var view = new ListCollectionView(TestData.Rows.ToList());
+        view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Row.Name), System.ComponentModel.ListSortDirection.Descending));
+
+        FuzzyCollectionView.Apply(view, "a", o => ((Row)o!).Name);
+        FuzzyCollectionView.Apply(view, "");
+
+        view.Cast<Row>().Select(r => r.Name).Should().Equal("report", "drobs", "beta", "alpha");
+    });
+
+    [Fact]
+    public void Collection_view_helper_shows_matching_items_added_while_query_is_active() => Sta.Run(() =>
+    {
+        var items = new ObservableCollection<string>(TestData.Strings);
+        var view = new ListCollectionView(items);
+        FuzzyCollectionView.Apply(view, "abc");
+
+        items.Add("abc_new");
+        items.Add("zzz_new");
+
+        view.Cast<string>().Should().Contain("abc_new").And.NotContain("zzz_new");
+    });
+
     private static (ComboBox Combo, TextBox TextBox) CreateCombo(System.Collections.IEnumerable items, string? displayMemberPath = null)
     {
         var combo = new ComboBox { IsEditable = true, ItemsSource = items, DisplayMemberPath = displayMemberPath };

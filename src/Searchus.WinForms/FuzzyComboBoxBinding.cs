@@ -68,17 +68,14 @@ public sealed class FuzzyComboBoxBinding<T> : IDisposable
 
     private void Fill(IReadOnlyList<FuzzyResult<T>> results)
     {
-        var items = new object[results.Count];
-        for (var i = 0; i < items.Length; i++)
-        {
-            items[i] = results[i].Item!;
-        }
+        // WinForms item collections reject null.
+        var items = results.Select(r => (object?)r.Item).Where(item => item is not null).ToArray();
 
         _comboBox.BeginUpdate();
         try
         {
             _comboBox.Items.Clear();
-            _comboBox.Items.AddRange(items);
+            _comboBox.Items.AddRange(items!);
         }
         finally
         {

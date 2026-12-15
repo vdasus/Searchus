@@ -31,6 +31,7 @@ has a search field. Typing `drobs` finds `d:\temt\dir-obs\`.
 - Smart case: case-insensitive unless the term contains an uppercase letter.
 - Diacritics are folded by default: `kaunas` finds `Kaunąs`, `ёлка` finds `елка`.
 - Results are ordered by score, then shorter text, then original order.
+- Queries are cut to 256 characters (`FuzzyQuery.MAX_LENGTH`); repeated terms count once.
 
 ## Usage
 
@@ -102,7 +103,8 @@ autoCompleteBox.ItemFilter = FuzzyFilters.Create();                  // filters 
                Placeholder="Search people..." aria-label="Person" />
 
 @code {
-    // Keep Items and SearchFields in fields: a new instance on each render rebuilds the filter.
+    // Keep SearchFields in a field: a new array on each render rebuilds the searcher.
+    // Items may be changed in place (Add/Remove); the component rereads them on every parameter update.
     private static readonly Func<Person, string?>[] cityField = [p => p.City];
 }
 ```
@@ -126,7 +128,9 @@ Run `dotnet run -c Release --project benchmarks/Searchus.Benchmarks`.
 - Blazor: the active row is not scrolled into view during keyboard navigation; inside a form, Enter also
   submits the form; no `ValueExpression` (EditForm validation).
 - WPF behavior needs an `IList` items source (its default view is a `ListCollectionView`); other controls bound
-  to the same source share the filtered view. `DisplayMemberPath` supports plain dotted property paths.
+  to the same source share the filtered view. A filter the application set on the view is kept; its sort is
+  replaced by the score order while a query is active and restored afterwards. `DisplayMemberPath` supports
+  plain dotted property paths.
 
 ## Credits
 

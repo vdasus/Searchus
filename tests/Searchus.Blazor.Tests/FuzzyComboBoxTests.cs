@@ -152,4 +152,19 @@ public sealed class FuzzyComboBoxTests : BunitContext
         Input(cut).GetAttribute("value").Should().Be("banana");
         cut.FindAll("[role=listbox]").Should().BeEmpty();
     }
+
+    [Fact]
+    [Trait("Category", "Filtering")]
+    [Trait("Priority", "High")]
+    public void Items_added_to_the_same_collection_are_found_after_rerender()
+    {
+        var items = new List<string> { "apple", "banana" };
+        var cut = Render<FuzzyComboBox<string>>(ps => ps.Add(p => p.Items, items));
+
+        items.Add("cherry");
+        cut.Render(ps => ps.Add(p => p.Items, items));
+        Input(cut).Input("cher");
+
+        OptionTexts(cut).Should().Equal("cherry");
+    }
 }

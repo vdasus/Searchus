@@ -67,3 +67,11 @@ Search collects matches as value entries in a pooled array, sorts packed `ulong`
 ## 2026-12-15 First release 0.1.0 on nuget.org
 
 All five packages are published as 0.1.0 (not a prerelease suffix); the README states the project is not ready for use. **Why:** the user chose it; nuget.org versions cannot be deleted, only unlisted.
+
+## 2026-12-15 Query length cap and repeated terms
+
+`FuzzyQuery.Parse` cuts the query to `FuzzyQuery.MAX_LENGTH` (256) characters and scores a repeated term once. **Why:** each term costs a pass over every item; a 10 000-character query of one-letter terms took 1.6 s over 10 000 items, and in Blazor Server the query text comes from the client (up to the 32 KB SignalR message limit). The cap is in the core so that every UI package gets it.
+
+## 2026-12-15 UI packages: no leaks, no lost application state
+
+Avalonia `FuzzyComboBox` listens to `ItemsSource` collection changes only while it is in the visual tree and reloads on attach. Blazor `FuzzyComboBox` rereads `Items` on every parameter update, so in-place changes are seen. WPF `FuzzyCollectionView` keeps the application's view filter (combined with the fuzzy filter), restores its `CustomSort`/`SortDescriptions` on an empty query, and shows matching items added while a query is active. WinForms adapters skip null items. GitHub Actions are pinned by commit SHA, kept current by Dependabot. **Why:** findings of the 0.1.0 audit (`/devcheck`); released as 0.1.1.

@@ -80,6 +80,7 @@ public class FuzzyComboBox : TemplatedControl
     private readonly FuzzyFilter<object> _filter;
     private IReadOnlyList<FuzzyResult<object>> _results = [];
     private INotifyCollectionChanged? _observedSource;
+    private bool _isAttached;
     private TextBox? _textBox;
     private ListBox? _listBox;
     private int _highlightedIndex = -1;
@@ -240,6 +241,27 @@ public class FuzzyComboBox : TemplatedControl
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// The control listens to <see cref="INotifyCollectionChanged"/> of <see cref="ItemsSource"/> only while it is in the
+    /// visual tree, so a long-lived collection does not keep a closed window alive. Changes made meanwhile are picked up on attach.
+    /// </remarks>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _isAttached = true;
+        Subscribe();
+        ReloadItems();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Unsubscribe();
+        _isAttached = false;
+    }
+
+    /// <inheritdoc />
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
@@ -321,15 +343,24 @@ public class FuzzyComboBox : TemplatedControl
 
     private void ObserveSource(IEnumerable? source)
     {
-        if (_observedSource is not null)
-        {
-            _observedSource.CollectionChanged -= OnSourceCollectionChanged;
-        }
-
+        Unsubscribe();
         _observedSource = source as INotifyCollectionChanged;
-        if (_observedSource is not null)
+        Subscribe();
+    }
+
+    private void Subscribe()
+    {
+        if (_isAttached && _observedSource is not null)
         {
             _observedSource.CollectionChanged += OnSourceCollectionChanged;
+        }
+    }
+
+    private void Unsubscribe()
+    {
+        if (_isAttached && _observedSource is not null)
+        {
+            _observedSource.CollectionChanged -= OnSourceCollectionChanged;
         }
     }
 
