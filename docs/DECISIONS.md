@@ -1,0 +1,57 @@
+# Decisions
+
+## 2026-12-15 Package split
+
+Core `Searchus` is UI-independent. Separate packages: `Searchus.WinForms` and `Searchus.Wpf` (adapters for standard controls), `Searchus.Avalonia` (ready-made control plus an `ItemFilter` for `AutoCompleteBox`), `Searchus.Blazor` (ready-made control). **Why:** consumers take only the UI they use; the core stays free of UI dependencies.
+
+## 2026-12-15 Matching algorithm: port of fzf
+
+Port fzf v2 (Smith-Waterman variant) with v1 as the fast path. Subsequence match with bonuses for word start, separators `\ / - _ .`, camelCase and consecutive characters. Credit fzf (MIT, junegunn) in the README and the ported file header. **Why:** abbreviations and paths (`drobs` finds `d:\temt\dir-obs\`) are the main use; Levenshtein-based matching (FuzzySharp) handles them poorly.
+
+## 2026-12-15 No typo tolerance in v1
+
+Strict subsequence matching only. The API leaves room for a later fallback that retries with one allowed error when the strict search finds nothing. **Why:** typo tolerance is slower and adds noise to the results.
+
+## 2026-12-15 Query syntax
+
+Space means AND (terms in any order); smart case. The extended fzf syntax (`'exact`, `^prefix`, `suffix$`, `!negation`, `a | b`) is out of v1, but the query parser must allow it without an API change. **Why:** covers the UI case; the rest can come later.
+
+## 2026-12-15 Diacritic folding on by default
+
+`ą`→`a`, `ė`→`e`, `ё`→`е`; an option turns it off. Transliteration (Latin input matching Cyrillic) is out of v1. **Why:** Lithuanian and Russian data.
+
+## 2026-12-15 Search over objects
+
+Search over `T` with one or more `Func<T, string>` selectors. Item score is the best score across fields; the result carries the matched field index and matched character positions for highlighting. No field weights in v1. **Why:** data grids search several columns.
+
+## 2026-12-15 Ranking tie-break
+
+Equal score: shorter string first; equal length: original order (stable sort). Not configurable in v1. **Why:** same as fzf.
+
+## 2026-12-15 Performance target
+
+Up to ~100k items, at most ~16 ms per keystroke, no per-item allocations, no parallelism; incremental filtering (an extended query searches only the previous results). Verified with BenchmarkDotNet. **Why:** one frame per keystroke keeps the UI responsive.
+
+## 2026-12-15 Target frameworks
+
+Core: `netstandard2.0` + `net8.0` (`Span`, `SearchValues` on `net8.0`). WinForms and WPF: `net462` + `net8.0-windows`. Blazor: `net8.0`. **Why:** existing .NET Framework 4.x desktop applications must be able to use the packages.
+
+## 2026-12-15 Ready-made controls (Avalonia, Blazor)
+
+Input with a drop-down list sorted by score, highlighted matches, keyboard Up/Down/Enter/Esc, `ItemsSource` of `T` with a text selector, two-way `SelectedItem`, overridable item template, list virtualization. Out of v1: multi-select, free-text values, async or server-side sources. **Why:** minimal useful control; virtualization is required for 100k items.
+
+## 2026-12-15 Blazor control hosting and styling
+
+Works in Server, WebAssembly and Auto render modes; no JS interop where avoidable. Own styles only (CSS isolation plus CSS variables), no third-party UI library dependency. **Why:** usable in any Blazor application.
+
+## 2026-12-15 Repository, versioning, CI
+
+Repository `github.com/vdasus/Searchus`, MIT license, author `vdasus`. One solution; all packages share one version. Demo apps for every UI package. Tests: xUnit v3, AutoFixture, FluentAssertions 7.x, NSubstitute, with traits. GitHub Actions builds and tests on push and PR and publishes to nuget.org on tag `vX.Y.Z`. **Why:** one release cadence for a small package family.
+
+## 2026-12-15 Versioning
+
+Semantic Versioning 2.0. Pre-release line `0.y.z` until the API is stable; `1.0.0` marks the first stable API. One version for all packages, set in one place (planned: `Directory.Build.props`), released by tag `vX.Y.Z`. The agent bumps the version itself with each change that is released, without being asked: patch for fixes, minor for features or (while `0.y.z`) breaking changes, major for breaking changes after `1.0.0`. **Why:** the user asked not to be reminded about versions.
+
+## 2026-12-15 NuGet publishing through Trusted Publishing
+
+Publish from GitHub Actions with nuget.org Trusted Publishing (OIDC, `NuGet/login`), not a long-lived API key. Fallback: an API key scoped to `Searchus*`, stored only as the repository secret `NUGET_API_KEY`. **Why:** no secret to leak or rotate; the key never passes through the chat.
