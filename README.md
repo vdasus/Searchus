@@ -113,6 +113,24 @@ The styles come with the app's CSS isolation bundle (`{YourAssembly}.styles.css`
 `--searchus-bg`, `--searchus-fg`, `--searchus-border`, `--searchus-accent`, `--searchus-active-bg`,
 `--searchus-highlight`, `--searchus-list-max-height`.
 
+### MudBlazor
+
+`Searchus.Blazor` is not needed: call the core from `MudAutocomplete.SearchFunc`, so the field keeps the MudBlazor look.
+
+```razor
+<MudAutocomplete T="Person" @bind-Value="selected" SearchFunc="SearchPeople"
+                 ToStringFunc="p => p?.Name" Label="Person" />
+
+@code {
+    private readonly FuzzySearcher<Person> searcher = new(p => p.Name, p => p.City);
+
+    private Task<IEnumerable<Person>> SearchPeople(string? text, CancellationToken token) =>
+        Task.FromResult(searcher.Search(people, text).Select(r => r.Item));
+}
+```
+
+To highlight matches, render `r.Segments` in `ItemTemplate`; `samples/Searchus.Demo.MudBlazor` shows how.
+
 ## Performance
 
 Full search over 100 000 path-like strings, single thread, BenchmarkDotNet short job on a 4-core machine:

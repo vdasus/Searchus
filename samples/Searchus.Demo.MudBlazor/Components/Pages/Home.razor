@@ -1,0 +1,111 @@
+@page "/"
+
+<PageTitle>Searchus MudBlazor demo</PageTitle>
+
+<MudThemeProvider />
+<MudPopoverProvider />
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8">
+    <MudText Typo="Typo.h4" GutterBottom="true">Searchus MudBlazor demo</MudText>
+    <MudText Class="mb-6">
+        <code>MudAutocomplete</code> with the Searchus core in <code>SearchFunc</code>; no <code>Searchus.Blazor</code> package.
+    </MudText>
+
+    <MudText Typo="Typo.h6">Cities (two fields: name and country)</MudText>
+    <MudText Typo="Typo.body2" Class="mb-2">Try <code>vln</code>, <code>poland</code> or <code>lit</code>.</MudText>
+    <MudAutocomplete T="City" @bind-Value="selectedCity" SearchFunc="SearchCities" ToStringFunc="c => c?.Name"
+                     Label="City or country" Clearable="true" MaxItems="null">
+        <ItemTemplate Context="city">
+            @if (cityResults.TryGetValue(city, out var result))
+            {
+                <Highlighted Result="result" />
+                <MudText Typo="Typo.caption" Inline="true"> (@(result.FieldIndex == 0 ? city.Country : city.Name))</MudText>
+            }
+            else
+            {
+                @city.Name
+            }
+        </ItemTemplate>
+    </MudAutocomplete>
+    <MudText Class="mt-2 mb-8">Selected: <strong>@(selectedCity is null ? "(none)" : $"{selectedCity.Name}, {selectedCity.Country}")</strong></MudText>
+
+    <MudText Typo="Typo.h6">@Paths.Length.ToString("N0") paths</MudText>
+    <MudText Typo="Typo.body2" Class="mb-2">Try <code>drobs</code>, <code>src cs</code> or <code>logjs</code>. Shows the 20 best matches.</MudText>
+    <MudAutocomplete T="string" @bind-Value="selectedPath" SearchFunc="SearchPaths" Label="Path" Clearable="true" MaxItems="20">
+        <ItemTemplate Context="path">
+            @if (pathResults.TryGetValue(path, out var result))
+            {
+                <Highlighted Result="result" />
+            }
+            else
+            {
+                @path
+            }
+        </ItemTemplate>
+    </MudAutocomplete>
+    <MudText Class="mt-2">Selected: <strong>@(selectedPath ?? "(none)")</strong></MudText>
+</MudContainer>
+
+@code {
+    private const int PATH_COUNT = 10_000;
+
+    private static readonly string[] Paths = GeneratePaths();
+
+    private static readonly City[] Cities =
+    [
+        new("Vilnius", "Lithuania"), new("Kaunas", "Lithuania"), new("Klaipėda", "Lithuania"),
+        new("Riga", "Latvia"), new("Tallinn", "Estonia"), new("Warsaw", "Poland"), new("Kraków", "Poland"),
+        new("Berlin", "Germany"), new("München", "Germany"), new("Paris", "France"), new("Lyon", "France"),
+        new("Madrid", "Spain"), new("Barcelona", "Spain"), new("Rome", "Italy"), new("Milan", "Italy"),
+        new("Stockholm", "Sweden"), new("Oslo", "Norway"), new("Helsinki", "Finland"), new("Prague", "Czechia"),
+        new("Vienna", "Austria"),
+    ];
+
+    private readonly FuzzySearcher<City> citySearcher = new(c => c.Name, c => c.Country);
+    private readonly FuzzySearcher<string> pathSearcher = new(p => p);
+
+    // MudAutocomplete passes only the item to ItemTemplate: keep the last results to look up its match positions.
+    private Dictionary<City, FuzzyResult<City>> cityResults = [];
+    private Dictionary<string, FuzzyResult<string>> pathResults = [];
+
+    private City? selectedCity;
+    private string? selectedPath;
+
+    private Task<IEnumerable<City>> SearchCities(string? text, CancellationToken token)
+    {
+        var results = citySearcher.Search(Cities, text);
+        cityResults = results.ToDictionary(r => r.Item);
+        return Task.FromResult(results.Select(r => r.Item));
+    }
+
+    private Task<IEnumerable<string>> SearchPaths(string? text, CancellationToken token)
+    {
+        var results = pathSearcher.Search(Paths, text).Take(20).ToList();
+        pathResults = results.ToDictionary(r => r.Item);
+        return Task.FromResult(results.Select(r => r.Item));
+    }
+
+    private sealed record City(string Name, string Country);
+
+    private static string[] GeneratePaths()
+    {
+        string[] roots = [@"c:\repo", @"d:\temp", @"d:\repo\github", "/home/user", "/var/log"];
+        string[] dirs = ["src", "tests", "docs", "dir-obs", "bin", "obj", "assets", "scripts", "config", "lib", "app", "web", "api", "core", "ui"];
+        string[] names = ["program", "index", "readme", "main", "utils", "service", "controller", "model", "view", "settings", "build", "deploy"];
+        string[] extensions = [".cs", ".js", ".ts", ".md", ".json", ".log", ".razor", ".css", ".xml", ".yml"];
+        var random = new Random(42);
+        var paths = new string[PATH_COUNT];
+        for (var i = 0; i < paths.Length; i++)
+        {
+            var root = roots[random.Next(roots.Length)];
+            var separator = root.StartsWith('/') ? "/" : @"\";
+            var depth = random.Next(1, 4);
+            var parts = Enumerable.Range(0, depth).Select(_ => dirs[random.Next(dirs.Length)]);
+            var file = names[random.Next(names.Length)] + random.Next(100) + extensions[random.Next(extensions.Length)];
+            paths[i] = string.Join(separator, [root, .. parts, file]);
+        }
+
+        // Duplicate paths would break the results dictionary.
+        return paths.Distinct().ToArray();
+    }
+}

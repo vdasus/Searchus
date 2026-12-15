@@ -75,3 +75,7 @@ All five packages are published as 0.1.0 (not a prerelease suffix); the README s
 ## 2026-12-15 UI packages: no leaks, no lost application state
 
 Avalonia `FuzzyComboBox` listens to `ItemsSource` collection changes only while it is in the visual tree and reloads on attach. Blazor `FuzzyComboBox` rereads `Items` on every parameter update, so in-place changes are seen. WPF `FuzzyCollectionView` keeps the application's view filter (combined with the fuzzy filter), restores its `CustomSort`/`SortDescriptions` on an empty query, and shows matching items added while a query is active. WinForms adapters skip null items. GitHub Actions are pinned by commit SHA, kept current by Dependabot. **Why:** findings of the 0.1.0 audit (`/devcheck`); released as 0.1.1.
+
+## 2026-12-15 MudBlazor: a sample, not a package
+
+MudBlazor users call the core from `MudAutocomplete.SearchFunc`; the README shows it and `samples/Searchus.Demo.MudBlazor` (in `Searchus.slnx`, built by CI) shows it with match highlighting. The sample references the core only, not `Searchus.Blazor`. **Why:** `FuzzyComboBox` is not a MudBlazor component and would not match the look of MudBlazor fields; a separate sample keeps MudBlazor's theme and CSS out of the `Searchus.Blazor` demo, and building it in CI keeps the README snippet from going stale.

@@ -1,0 +1,17 @@
+@typeparam TItem
+
+@foreach (var segment in Result.Segments)
+{
+    if (segment.IsMatch)
+    {
+        <mark>@segment.Text</mark>
+    }
+    else
+    {
+        @segment.Text
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public FuzzyResult<TItem> Result { get; set; } = default!;
+}

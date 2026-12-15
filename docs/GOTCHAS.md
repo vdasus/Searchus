@@ -11,3 +11,7 @@
 ## Windows test run fails: "This program is blocked by group policy. (0x800704EC)"
 
 **Cause:** on this machine group policy blocks executables under `C:\_TEMP`; test projects are executables (Microsoft.Testing.Platform). **Fix:** put Windows build output inside the repo, e.g. `--artifacts-path 'C:\REPO\vdasus\Searchus\artifacts\win'` (`/artifacts/` is git-ignored).
+
+## Razor build in `Searchus.Demo.MudBlazor`: "The name 'Typo' does not exist in the current context"
+
+**Cause:** the project's root namespace `Searchus.Demo.MudBlazor` ends in `MudBlazor`; Razor emits `@using` directives inside the component's namespace, so `@using MudBlazor` resolves to `Searchus.Demo.MudBlazor`. **Fix:** in `_Imports.razor` write `@using global::MudBlazor`.

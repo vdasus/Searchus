@@ -5,6 +5,7 @@
   <Folder Name="/samples/">
     <Project Path="samples/Searchus.Demo.Avalonia/Searchus.Demo.Avalonia.csproj" />
     <Project Path="samples/Searchus.Demo.Blazor/Searchus.Demo.Blazor.csproj" />
+    <Project Path="samples/Searchus.Demo.MudBlazor/Searchus.Demo.MudBlazor.csproj" />
     <Project Path="samples/Searchus.Demo.WinForms/Searchus.Demo.WinForms.csproj" />
     <Project Path="samples/Searchus.Demo.Wpf/Searchus.Demo.Wpf.csproj" />
   </Folder>
