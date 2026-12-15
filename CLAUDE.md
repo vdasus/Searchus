@@ -4,15 +4,22 @@
 
 ## Build, test, run
 
-No code yet. Planned: one solution; `dotnet build`, `dotnet test`; BenchmarkDotNet benchmarks; demo apps for each UI package.
+```bash
+dotnet build Searchus.slnx                                   # everything; WPF/WinForms build on Linux via EnableWindowsTargeting
+dotnet test --project tests/Searchus.Tests                   # core; also Searchus.Blazor.Tests, Searchus.Avalonia.Tests
+"/mnt/c/Program Files/dotnet/dotnet.exe" test --solution Searchus.slnx --artifacts-path 'C:\REPO\vdasus\Searchus\artifacts\win'   # all tests incl. Windows (WinForms/WPF); run from the repo folder
+dotnet run -c Release --project benchmarks/Searchus.Benchmarks -- --filter '*' --job short
+```
+
+Release: bump `<Version>` in `Directory.Build.props`, commit, push, tag `vX.Y.Z`, push the tag; `.github/workflows/publish.yml` tests, packs `src/*` and pushes to nuget.org. CI: `.github/workflows/ci.yml` (windows-latest).
 
 ## Environment
 
-- **Runtime / SDK**: planned TFMs `netstandard2.0` + `net8.0` (core), `net462` + `net8.0-windows` (WinForms, WPF), `net8.0` (Blazor); Avalonia version unknown (latest stable). SDK version: unknown (no `global.json` yet)
-- **Tools**: `dotnet` CLI, `git`, `gh`
+- **Runtime / SDK**: .NET SDK 10.0.400+ (`global.json`, rollForward latestFeature; tests on Microsoft.Testing.Platform). TFMs: core `netstandard2.0` + `net10.0`; WinForms/WPF `net462` + `net10.0-windows`; Avalonia (12.2.1) and Blazor `net10.0`. Package versions: `Directory.Packages.props`
+- **Tools**: `dotnet` CLI (WSL) and Windows `dotnet.exe` (WPF/WinForms tests), `git`, `gh`
 - **Services**: GitHub `github.com/vdasus/Searchus` (public); nuget.org for publishing
 - **Configuration**: nuget.org Trusted Publishing policy (active since 2026-12-15): user `vdasus`, repository `vdasus/Searchus`, workflow `publish.yml`, scope push new packages and versions, glob `Searchus*`; fallback repository secret `NUGET_API_KEY`
-- **Deploy target**: nuget.org, published by GitHub Actions on tag `vX.Y.Z` (planned)
+- **Deploy target**: nuget.org, published by GitHub Actions on tag `vX.Y.Z`
 
 ## Project wiki
 

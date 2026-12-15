@@ -1,0 +1,26 @@
+body {
+    max-width: 48rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    font-family: system-ui, sans-serif;
+}
+
+section {
+    margin-bottom: 2rem;
+}
+
+/* The component reads its colors from CSS variables; override them on any ancestor. */
+.dark {
+    padding: 1rem;
+    background: #22272e;
+    color: #adbac7;
+}
+
+.dark .searchus-combobox {
+    --searchus-bg: #2d333b;
+    --searchus-fg: #adbac7;
+    --searchus-border: #545d68;
+    --searchus-accent: #539bf5;
+    --searchus-active-bg: #373e47;
+    --searchus-highlight: #6c5d1d;
+}

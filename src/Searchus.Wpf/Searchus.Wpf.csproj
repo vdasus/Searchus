@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net462;net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <Description>fzf-style fuzzy search for WPF: an attached behavior for editable ComboBox and a fuzzy filter and sort for ListCollectionView.</Description>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Searchus/Searchus.csproj" />
+  </ItemGroup>
+
+</Project>

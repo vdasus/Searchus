@@ -34,7 +34,7 @@ Up to ~100k items, at most ~16 ms per keystroke, no per-item allocations, no par
 
 ## 2026-12-15 Target frameworks
 
-Core: `netstandard2.0` + `net8.0` (`Span`, `SearchValues` on `net8.0`). WinForms and WPF: `net462` + `net8.0-windows`. Blazor: `net8.0`. **Why:** existing .NET Framework 4.x desktop applications must be able to use the packages.
+Core: `netstandard2.0` + `net10.0`. WinForms and WPF: `net462` + `net10.0-windows`. Avalonia and Blazor: `net10.0`. Originally `net8.0`; replaced with `net10.0` (current LTS) before 0.1.0 because .NET 8 support ended in November 2026. **Why:** existing .NET Framework 4.x desktop applications must be able to use the packages.
 
 ## 2026-12-15 Ready-made controls (Avalonia, Blazor)
 
@@ -55,3 +55,15 @@ Semantic Versioning 2.0. Pre-release line `0.y.z` until the API is stable; `1.0.
 ## 2026-12-15 NuGet publishing through Trusted Publishing
 
 Publish from GitHub Actions with nuget.org Trusted Publishing (OIDC, `NuGet/login`), not a long-lived API key. Fallback: an API key scoped to `Searchus*`, stored only as the repository secret `NUGET_API_KEY`. **Why:** no secret to leak or rotate; the key never passes through the chat.
+
+## 2026-12-15 Ranking: packed sort keys, lazy result objects
+
+Search collects matches as value entries in a pooled array, sorts packed `ulong` keys (score, length, index) and returns a list that creates `FuzzyResult<T>` objects only when a row is read. **Why:** with one object per match and a comparer-based sort, a one-character query over 100 000 items took 30-45 ms; now 13-16 ms. Measured with BenchmarkDotNet (short job) on a 4-core WSL machine: `drobs` 16.4 ms, `x` 13.5 ms, `src cfg` (two terms) 23.8 ms over 100 000 paths. Typing further characters searches only the previous results (`FuzzyFilter<T>`).
+
+## 2026-12-15 Tests run on Microsoft.Testing.Platform
+
+`global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`; test projects reference only `xunit.v3` (no `Microsoft.NET.Test.Sdk`, no `xunit.runner.visualstudio`). Run with `dotnet test --solution Searchus.slnx` or `dotnet test --project <path>`. **Why:** the .NET 10 SDK no longer runs xUnit v3 (MTP) projects through VSTest.
+
+## 2026-12-15 First release 0.1.0 on nuget.org
+
+All five packages are published as 0.1.0 (not a prerelease suffix); the README states the project is not ready for use. **Why:** the user chose it; nuget.org versions cannot be deleted, only unlisted.

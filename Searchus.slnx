@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Searchus.Benchmarks/Searchus.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Searchus.Demo.Avalonia/Searchus.Demo.Avalonia.csproj" />
+    <Project Path="samples/Searchus.Demo.Blazor/Searchus.Demo.Blazor.csproj" />
+    <Project Path="samples/Searchus.Demo.WinForms/Searchus.Demo.WinForms.csproj" />
+    <Project Path="samples/Searchus.Demo.Wpf/Searchus.Demo.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Searchus.Avalonia/Searchus.Avalonia.csproj" />
+    <Project Path="src/Searchus.Blazor/Searchus.Blazor.csproj" />
+    <Project Path="src/Searchus.WinForms/Searchus.WinForms.csproj" />
+    <Project Path="src/Searchus.Wpf/Searchus.Wpf.csproj" />
+    <Project Path="src/Searchus/Searchus.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Searchus.Avalonia.Tests/Searchus.Avalonia.Tests.csproj" />
+    <Project Path="tests/Searchus.Blazor.Tests/Searchus.Blazor.Tests.csproj" />
+    <Project Path="tests/Searchus.Tests/Searchus.Tests.csproj" />
+    <Project Path="tests/Searchus.Windows.Tests/Searchus.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

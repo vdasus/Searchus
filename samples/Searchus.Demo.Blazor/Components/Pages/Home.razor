@@ -1,0 +1,90 @@
+@page "/"
+
+<PageTitle>Searchus Blazor demo</PageTitle>
+
+<h1>Searchus Blazor demo</h1>
+
+<section>
+    <h2>@Paths.Length.ToString("N0") paths</h2>
+    <p>Try <code>drobs</code>, <code>src cs</code> or <code>logjs</code>.</p>
+    <FuzzyComboBox TItem="string" Items="Paths" @bind-Value="selectedPath" Placeholder="Search paths..." aria-label="Path" />
+    <p>Selected: <strong>@(selectedPath ?? "(none)")</strong></p>
+</section>
+
+<section>
+    <h2>Cities (two fields: name and country)</h2>
+    <FuzzyComboBox TItem="City" Items="Cities" TextSelector="c => c.Name" SearchFields="CountryField"
+                   @bind-Value="selectedCity" Placeholder="City or country..." aria-label="City">
+        <ItemTemplate Context="result">
+            @foreach (var segment in result.Segments)
+            {
+                if (segment.IsMatch)
+                {
+                    <mark>@segment.Text</mark>
+                }
+                else
+                {
+                    @segment.Text
+                }
+            }
+            @if (result.FieldIndex == 0)
+            {
+                <small> (@result.Item.Country)</small>
+            }
+            else
+            {
+                <small> (@result.Item.Name)</small>
+            }
+        </ItemTemplate>
+    </FuzzyComboBox>
+    <p>Selected: <strong>@(selectedCity is null ? "(none)" : $"{selectedCity.Name}, {selectedCity.Country}")</strong></p>
+</section>
+
+<section class="dark">
+    <h2>Themed with CSS variables, disabled</h2>
+    <FuzzyComboBox TItem="string" Items="Paths" Disabled="true" Placeholder="Disabled" aria-label="Disabled example" />
+</section>
+
+@code {
+    private const int PATH_COUNT = 10_000;
+
+    private static readonly string[] Paths = GeneratePaths();
+
+    private static readonly City[] Cities =
+    [
+        new("Vilnius", "Lithuania"), new("Kaunas", "Lithuania"), new("Klaipėda", "Lithuania"),
+        new("Riga", "Latvia"), new("Tallinn", "Estonia"), new("Warsaw", "Poland"), new("Kraków", "Poland"),
+        new("Berlin", "Germany"), new("München", "Germany"), new("Paris", "France"), new("Lyon", "France"),
+        new("Madrid", "Spain"), new("Barcelona", "Spain"), new("Rome", "Italy"), new("Milan", "Italy"),
+        new("Stockholm", "Sweden"), new("Oslo", "Norway"), new("Helsinki", "Finland"), new("Prague", "Czechia"),
+        new("Vienna", "Austria"),
+    ];
+
+    private static readonly Func<City, string?>[] CountryField = [c => c.Country];
+
+    private string? selectedPath;
+    private City? selectedCity;
+
+    private sealed record City(string Name, string Country);
+
+    private static string[] GeneratePaths()
+    {
+        string[] roots = [@"c:\repo", @"d:\temp", @"d:\repo\github", "/home/user", "/var/log"];
+        string[] dirs = ["src", "tests", "docs", "dir-obs", "bin", "obj", "assets", "scripts", "config", "lib", "app", "web", "api", "core", "ui"];
+        string[] names = ["program", "index", "readme", "main", "utils", "service", "controller", "model", "view", "settings", "build", "deploy"];
+        string[] extensions = [".cs", ".js", ".ts", ".md", ".json", ".log", ".razor", ".css", ".xml", ".yml"];
+        var random = new Random(42);
+        var paths = new string[PATH_COUNT];
+        for (var i = 0; i < paths.Length; i++)
+        {
+            var root = roots[random.Next(roots.Length)];
+            var separator = root.StartsWith('/') ? "/" : @"\";
+            var depth = random.Next(1, 4);
+            var parts = Enumerable.Range(0, depth).Select(_ => dirs[random.Next(dirs.Length)]);
+            var file = names[random.Next(names.Length)] + random.Next(100) + extensions[random.Next(extensions.Length)];
+            paths[i] = string.Join(separator, [root, .. parts, file]);
+        }
+
+        return paths;
+    }
+}

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Avalonia controls for Searchus fzf-style fuzzy search: a FuzzyComboBox with ranked, highlighted, virtualized matches and a fuzzy ItemFilter for AutoCompleteBox.</Description>
+    <PackageTags>$(PackageTags);avalonia</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Searchus/Searchus.csproj" />
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+</Project>

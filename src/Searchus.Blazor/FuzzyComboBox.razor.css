@@ -1,0 +1,70 @@
+/* Defaults are fallbacks, so the variables can be set on :root or any ancestor of the component. */
+.searchus-combobox {
+    position: relative;
+    display: inline-block;
+    min-width: 16rem;
+    color: var(--searchus-fg, #1f2328);
+}
+
+.searchus-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    font: inherit;
+    color: var(--searchus-fg, #1f2328);
+    background: var(--searchus-bg, #ffffff);
+    border: 1px solid var(--searchus-border, #8c959f);
+    border-radius: 4px;
+}
+
+.searchus-input:focus {
+    outline: 2px solid var(--searchus-accent, #0969da);
+    outline-offset: -1px;
+}
+
+.searchus-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.searchus-list {
+    position: absolute;
+    z-index: 1000;
+    top: 100%;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    max-height: var(--searchus-list-max-height, 18rem);
+    margin-top: 2px;
+    overflow-y: auto;
+    background: var(--searchus-bg, #ffffff);
+    border: 1px solid var(--searchus-border, #8c959f);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.searchus-option {
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 0.375rem 0.5rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.searchus-option:hover,
+.searchus-active {
+    background: var(--searchus-active-bg, #ddf4ff);
+}
+
+.searchus-active {
+    box-shadow: inset 3px 0 0 var(--searchus-accent, #0969da);
+}
+
+.searchus-match {
+    padding: 0;
+    color: inherit;
+    font-weight: 600;
+    background: var(--searchus-highlight, #fff1a8);
+}

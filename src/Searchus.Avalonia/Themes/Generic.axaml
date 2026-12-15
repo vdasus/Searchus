@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="using:Searchus.Avalonia">
+  <ControlTheme x:Key="{x:Type s:FuzzyComboBox}" TargetType="s:FuzzyComboBox">
+    <Setter Property="MinWidth" Value="120" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <TextBox Name="PART_TextBox"
+                   Text="{TemplateBinding Text, Mode=TwoWay}"
+                   PlaceholderText="{TemplateBinding PlaceholderText}"
+                   Background="{TemplateBinding Background}"
+                   BorderBrush="{TemplateBinding BorderBrush}"
+                   BorderThickness="{TemplateBinding BorderThickness}"
+                   CornerRadius="{TemplateBinding CornerRadius}"
+                   Padding="{TemplateBinding Padding}" />
+          <Popup Name="PART_Popup"
+                 IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                 PlacementTarget="{Binding #PART_TextBox}"
+                 Placement="BottomEdgeAlignedLeft"
+                 IsLightDismissEnabled="True"
+                 OverlayInputPassThroughElement="{Binding #PART_TextBox}">
+            <Border MinWidth="{Binding #PART_TextBox.Bounds.Width}"
+                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                    Background="{DynamicResource ComboBoxDropDownBackground}"
+                    BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}"
+                    BorderThickness="{DynamicResource ComboBoxDropdownBorderThickness}"
+                    CornerRadius="{DynamicResource OverlayCornerRadius}"
+                    Padding="{DynamicResource ComboBoxDropdownBorderPadding}">
+              <ListBox Name="PART_ListBox"
+                       Focusable="False"
+                       Background="Transparent"
+                       ItemTemplate="{TemplateBinding ItemTemplate}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <VirtualizingStackPanel />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+              </ListBox>
+            </Border>
+          </Popup>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^ /template/ ListBox#PART_ListBox ListBoxItem">
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

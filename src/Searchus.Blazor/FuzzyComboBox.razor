@@ -1,0 +1,52 @@
+@namespace Searchus.Blazor
+@typeparam TItem
+
+<div class="searchus-combobox" @onfocusout="Close">
+    <input @attributes="AdditionalAttributes"
+           type="text"
+           class="searchus-input"
+           role="combobox"
+           autocomplete="off"
+           aria-autocomplete="list"
+           aria-expanded="@(IsOpen ? "true" : "false")"
+           aria-controls="@_listId"
+           aria-activedescendant="@(IsOpen ? OptionId(_results[_active]) : null)"
+           placeholder="@Placeholder"
+           disabled="@Disabled"
+           value="@_text"
+           @oninput="OnInputAsync"
+           @onkeydown="OnKeyDownAsync"
+           @onclick="OpenAsync" />
+    @if (IsOpen)
+    {
+        @* preventDefault keeps focus in the input, so a click on an option or the scroll bar does not close the list. *@
+        <div id="@_listId" class="searchus-list" role="listbox" @onmousedown:preventDefault>
+            <Virtualize @ref="_virtualize" TItem="FuzzyResult<TItem>" ItemsProvider="ProvideResults" ItemSize="32" Context="result">
+                <div id="@OptionId(result)"
+                     class="searchus-option @(IsActive(result) ? "searchus-active" : null)"
+                     role="option"
+                     aria-selected="@(IsActive(result) ? "true" : "false")"
+                     @onmousedown="() => SelectAsync(result.Item)">
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(result)
+                    }
+                    else
+                    {
+                        foreach (var segment in result.Segments)
+                        {
+                            if (segment.IsMatch)
+                            {
+                                <mark class="searchus-match">@segment.Text</mark>
+                            }
+                            else
+                            {
+                                @segment.Text
+                            }
+                        }
+                    }
+                </div>
+            </Virtualize>
+        </div>
+    }
+</div>

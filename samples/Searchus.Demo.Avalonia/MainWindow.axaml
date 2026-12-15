@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:Searchus.Avalonia"
+        xmlns:local="using:Searchus.Demo.Avalonia"
+        x:Class="Searchus.Demo.Avalonia.MainWindow"
+        x:DataType="local:MainWindow"
+        Title="Searchus Avalonia demo" Width="720" Height="520">
+  <StackPanel Margin="24" Spacing="8">
+    <TextBlock Text="FuzzyComboBox over 10 000 paths (try: drobs, src cfg)" />
+    <s:FuzzyComboBox Name="PathBox" ItemsSource="{Binding Paths}" PlaceholderText="Search paths" />
+    <TextBlock Text="{Binding #PathBox.SelectedItem, StringFormat='Selected: {0}'}" />
+
+    <TextBlock Margin="0,16,0,0" Text="FuzzyComboBox over people, searching name and city, custom item template" />
+    <s:FuzzyComboBox Name="PeopleBox" ItemsSource="{Binding People}" PlaceholderText="Search people">
+      <s:FuzzyComboBox.ItemTemplate>
+        <DataTemplate x:DataType="x:Object">
+          <s:FuzzyHighlightTextBlock Segments="{ReflectionBinding Segments}"
+                                     MatchForeground="{DynamicResource SystemControlHighlightAccentBrush}" />
+        </DataTemplate>
+      </s:FuzzyComboBox.ItemTemplate>
+    </s:FuzzyComboBox>
+
+    <TextBlock Margin="0,16,0,0" Text="Built-in AutoCompleteBox with FuzzyFilters.Create (filter only, source order)" />
+    <AutoCompleteBox Name="AutoBox" ItemsSource="{Binding Paths}" PlaceholderText="Search paths" />
+  </StackPanel>
+</Window>

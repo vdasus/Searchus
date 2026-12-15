@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Blazor fuzzy-search combo box built on Searchus: fzf-style matching, ranked results with highlighted matches, keyboard navigation and list virtualization. Works in Server, WebAssembly and Auto render modes without JavaScript interop.</Description>
+    <PackageTags>$(PackageTags);blazor</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Searchus/Searchus.csproj" />
+  </ItemGroup>
+</Project>
