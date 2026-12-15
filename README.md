@@ -9,6 +9,8 @@
 fzf-style fuzzy search for .NET user interfaces: combo boxes, lists, data grids — anywhere a UI
 has a search field. Typing `drobs` finds `d:\temt\dir-obs\`.
 
+![Blazor demo: fuzzy search over 10 000 paths and over cities by name or country](https://raw.githubusercontent.com/vdasus/Searchus/main/docs/demo.gif)
+
 ## Packages
 
 | Package | Targets | Contents |
