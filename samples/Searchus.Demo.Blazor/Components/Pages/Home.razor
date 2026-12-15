@@ -4,7 +4,7 @@
 
 <h1>Searchus Blazor demo</h1>
 
-<section>
+<section class="wide">
     <h2>@Paths.Length.ToString("N0") paths</h2>
     <p>Try <code>drobs</code>, <code>src cs</code> or <code>logjs</code>.</p>
     <FuzzyComboBox TItem="string" Items="Paths" @bind-Value="selectedPath" Placeholder="Search paths..." aria-label="Path" />
@@ -40,8 +40,15 @@
     <p>Selected: <strong>@(selectedCity is null ? "(none)" : $"{selectedCity.Name}, {selectedCity.Country}")</strong></p>
 </section>
 
-<section class="dark">
-    <h2>Themed with CSS variables, disabled</h2>
+<section class="dark wide">
+    <h2>Dark theme (CSS variables)</h2>
+    <p>The same component, recolored with <code>--searchus-*</code> variables in <code>app.css</code>.</p>
+    <FuzzyComboBox TItem="string" Items="Paths" @bind-Value="selectedDarkPath" Placeholder="Search paths..." aria-label="Dark themed path" />
+    <p>Selected: <strong>@(selectedDarkPath ?? "(none)")</strong></p>
+</section>
+
+<section>
+    <h2>Disabled</h2>
     <FuzzyComboBox TItem="string" Items="Paths" Disabled="true" Placeholder="Disabled" aria-label="Disabled example" />
 </section>
 
@@ -63,6 +70,7 @@
     private static readonly Func<City, string?>[] CountryField = [c => c.Country];
 
     private string? selectedPath;
+    private string? selectedDarkPath;
     private City? selectedCity;
 
     private sealed record City(string Name, string Country);

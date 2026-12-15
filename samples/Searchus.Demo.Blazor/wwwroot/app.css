@@ -24,3 +24,8 @@ section {
     --searchus-active-bg: #373e47;
     --searchus-highlight: #6c5d1d;
 }
+
+/* Component size is set from the app's CSS, like the colors: the wrapper's width also sizes the drop-down list. */
+.wide .searchus-combobox {
+    width: min(480px, 100%);
+}
