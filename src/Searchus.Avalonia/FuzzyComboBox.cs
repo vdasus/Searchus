@@ -8,6 +8,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace Searchus.Avalonia;
 
@@ -196,6 +197,7 @@ public class FuzzyComboBox : TemplatedControl
         if (_listBox is not null)
         {
             _listBox.Tapped -= OnListTapped;
+            _listBox.ContainerPrepared -= OnRowPrepared;
         }
 
         _textBox = e.NameScope.Find<TextBox>(PART_TEXT_BOX);
@@ -203,6 +205,7 @@ public class FuzzyComboBox : TemplatedControl
         if (_listBox is not null)
         {
             _listBox.Tapped += OnListTapped;
+            _listBox.ContainerPrepared += OnRowPrepared;
             _listBox.ItemsSource = new ResultsView(Results);
             _listBox.SelectedIndex = _highlightedIndex;
         }
@@ -333,9 +336,16 @@ public class FuzzyComboBox : TemplatedControl
         }
     }
 
+    // A row that takes the focus on mouse down closes the list (see OnLostFocus) before the tap can select it.
+    // Set here because styles of the control theme do not reach the rows: they are not its template children.
+    private static void OnRowPrepared(object? sender, ContainerPreparedEventArgs e) => e.Container.Focusable = false;
+
     private void OnListTapped(object? sender, TappedEventArgs e)
     {
-        if (_listBox is not null && Commit(_listBox.SelectedIndex))
+        // The scroll bar raises Tapped too: only a tap on a row selects.
+        if (_listBox is not null
+            && (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null
+            && Commit(_listBox.SelectedIndex))
         {
             _textBox?.Focus();
         }
@@ -368,8 +378,33 @@ public class FuzzyComboBox : TemplatedControl
 
     private void ReloadItems()
     {
+        var highlighted = _highlightedIndex >= 0 ? Results[_highlightedIndex].Item : null;
+        var previousIndex = _highlightedIndex;
         _filter.Items = ItemsSource?.Cast<object?>().Where(static item => item is not null).ToList()!;
         UpdateResults();
+        if (highlighted is not null && _highlightedIndex >= 0)
+        {
+            RestoreHighlight(highlighted, previousIndex);
+        }
+    }
+
+    /// <summary>Keeps the row the user moved to when the source changes, so that Enter selects what was highlighted.</summary>
+    private void RestoreHighlight(object item, int previousIndex)
+    {
+        if (previousIndex < Results.Count && Equals(Results[previousIndex].Item, item))
+        {
+            Highlight(previousIndex);
+            return;
+        }
+
+        for (var i = 0; i < Results.Count; i++)
+        {
+            if (Equals(Results[i].Item, item))
+            {
+                Highlight(i);
+                return;
+            }
+        }
     }
 
     private void UpdateResults()

@@ -88,13 +88,74 @@ public sealed class WinFormsTests
 
         textBox.Text = "drobs";
 
-        bindingSource.DataSource.Should().BeOfType<List<Row>>();
+        bindingSource.DataSource.Should().BeAssignableTo<List<Row>>();
         bindingSource.Cast<Row>().Select(r => r.Name).Should().Equal("drobs", "report");
 
         binding.Items = [new Row("other", "o"), new Row("dir", @"x:\drobs")];
 
         bindingSource.Cast<Row>().Select(r => r.Name).Should().Equal("dir");
     });
+
+    [Fact]
+    [Trait("Priority", "High")]
+    public void Grid_rows_can_be_edited_but_not_added_or_deleted_because_the_next_search_would_discard_them() => Sta.Run(() =>
+    {
+        using var form = new Form();
+        using var textBox = new TextBox();
+        using var bindingSource = new BindingSource();
+        var grid = new DataGridView { DataSource = bindingSource };
+        form.Controls.Add(grid);
+        _ = grid.Handle;
+        using var binding = FuzzySearch.Attach(textBox, bindingSource, new[] { new EditableRow { Name = "alpha" }, new EditableRow { Name = "beta" } }, r => r.Name);
+
+        foreach (var query in new[] { "", "a" })
+        {
+            textBox.Text = query;
+
+            bindingSource.AllowNew.Should().BeFalse();
+            bindingSource.AllowRemove.Should().BeFalse();
+            bindingSource.AllowEdit.Should().BeTrue();
+            grid.Rows.Cast<DataGridViewRow>().Should().HaveCount(2).And.NotContain(r => r.IsNewRow);
+        }
+    });
+
+    [Fact]
+    [Trait("Priority", "High")]
+    public void Setting_combo_items_keeps_the_selected_item() => Sta.Run(() =>
+    {
+        using var form = new Form();
+        var combo = AddCombo(form);
+        using var binding = FuzzySearch.Attach(combo, TestData.Strings);
+        combo.SelectedItem = "abc";
+
+        binding.Items = ["abc_x", "abc"];
+
+        combo.SelectedItem.Should().Be("abc");
+        combo.Text.Should().Be("abc");
+
+        binding.Items = ["abc_x"];
+
+        combo.SelectedItem.Should().BeNull();
+    });
+
+    [Fact]
+    public void Setting_combo_items_keeps_the_selected_item_when_its_shown_text_is_not_searched() => Sta.Run(() =>
+    {
+        using var form = new Form();
+        var combo = AddCombo(form);
+        using var binding = FuzzySearch.Attach(combo, TestData.Rows, r => r.Path);
+        combo.SelectedItem = TestData.Rows[0];
+
+        binding.Items = TestData.Rows.Reverse().ToList();
+
+        combo.SelectedItem.Should().Be(TestData.Rows[0]);
+        combo.Text.Should().Be("alpha");
+    });
+
+    private sealed class EditableRow
+    {
+        public string? Name { get; set; }
+    }
 
     [Fact]
     public void Disposed_text_binding_stops_filtering() => Sta.Run(() =>

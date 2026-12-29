@@ -44,6 +44,7 @@ public class FuzzyQueryTests
     [InlineData("ёлка", "елка")]
     [InlineData("елка", "Ёлка")]
     [InlineData("ąžuolas", "azuolas")]
+    [InlineData("istanbul", "İstanbul")]
     public void Diacritics_are_folded_by_default(string query, string text)
     {
         Fuzzy.IsMatch(query, text).Should().BeTrue();

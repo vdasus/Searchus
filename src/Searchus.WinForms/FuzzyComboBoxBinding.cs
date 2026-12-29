@@ -19,14 +19,30 @@ public sealed class FuzzyComboBoxBinding<T> : IDisposable
         _comboBox.TextUpdate += OnTextUpdate;
     }
 
-    /// <summary>The items to search. Setting it refills the drop-down for the current text.</summary>
+    /// <summary>
+    /// The items to search. Setting it refills the drop-down for the current text. A selected item that is also in the
+    /// new items stays selected.
+    /// </summary>
     public IReadOnlyList<T> Items
     {
         get => _filter.Items;
         set
         {
+            var selected = _comboBox.SelectedItem;
+            var caret = _comboBox.SelectionStart;
             _filter.Items = value;
             Refresh(open: false);
+            if (selected is T item && _filter.Items.Contains(item))
+            {
+                if (!_comboBox.Items.Contains(selected))
+                {
+                    // The selectors do not search the text the combo box shows, so that text did not find the item.
+                    Fill(_filter.Apply(null));
+                }
+
+                _comboBox.SelectedItem = selected;
+                _comboBox.Select(Math.Min(caret, _comboBox.Text.Length), 0);
+            }
         }
     }
 

@@ -76,7 +76,14 @@ internal static class CharText
             c = char.ToLowerInvariant(c);
         }
 
-        return fold ? Fold(c) : c;
+        if (!fold)
+        {
+            return c;
+        }
+
+        // 'İ' has no one-char lowercase form: it becomes an ASCII letter only here, still in upper case.
+        c = Fold(c);
+        return caseSensitive ? c : char.ToLowerInvariant(c);
     }
 
     public static string Normalize(string s, bool caseSensitive, bool fold)

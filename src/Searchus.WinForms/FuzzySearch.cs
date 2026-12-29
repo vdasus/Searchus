@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Searchus.WinForms;
 
 /// <summary>
@@ -48,7 +50,9 @@ public static class FuzzySearch
     /// <summary>
     /// Sets <see cref="BindingSource.DataSource"/> of <paramref name="bindingSource"/> to a <see cref="List{T}"/> of the items
     /// that match the text of <paramref name="textBox"/>, best first. Bind a <see cref="DataGridView"/> to the binding source
-    /// and pass one selector per searched column.
+    /// and pass one selector per searched column. The list has a fixed size: rows can be edited but not added or deleted
+    /// through the grid, because the next search would discard the change. Change your own list and set
+    /// <see cref="FuzzyTextBinding{T}.Items"/> instead.
     /// </summary>
     /// <typeparam name="T">The item type.</typeparam>
     /// <param name="textBox">The search box.</param>
@@ -62,9 +66,15 @@ public static class FuzzySearch
             throw new ArgumentNullException(nameof(bindingSource));
         }
 
-        return new(textBox, CreateSearcher(selectors), items, matches => bindingSource.DataSource = matches);
+        return new(textBox, CreateSearcher(selectors), items, matches => bindingSource.DataSource = new MatchList<T>(matches));
     }
 
     private static FuzzySearcher<T> CreateSearcher<T>(Func<T, string?>[]? selectors) =>
         selectors is null || selectors.Length == 0 ? new FuzzySearcher<T>(item => item?.ToString()) : new FuzzySearcher<T>(selectors);
+
+    /// <summary>Tells <see cref="BindingSource"/> not to add or remove rows, while the rows themselves stay editable.</summary>
+    private sealed class MatchList<T>(IEnumerable<T> matches) : List<T>(matches), IList
+    {
+        bool IList.IsFixedSize => true;
+    }
 }

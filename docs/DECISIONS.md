@@ -79,3 +79,11 @@ Avalonia `FuzzyComboBox` listens to `ItemsSource` collection changes only while 
 ## 2026-12-15 MudBlazor: a sample, not a package
 
 MudBlazor users call the core from `MudAutocomplete.SearchFunc`; the README shows it and `samples/Searchus.Demo.MudBlazor` (in `Searchus.slnx`, built by CI) shows it with match highlighting. The sample references the core only, not `Searchus.Blazor`. **Why:** `FuzzyComboBox` is not a MudBlazor component and would not match the look of MudBlazor fields; a separate sample keeps MudBlazor's theme and CSS out of the `Searchus.Blazor` demo, and building it in CI keeps the README snippet from going stale.
+
+## 2026-12-29 WinForms: the searched grid does not add or delete rows
+
+The list given to `BindingSource` is a `List<T>` that reports a fixed size: rows can be edited, but not added or deleted through the grid. **Why:** it is a temporary list of matches, so the next search discarded such rows without a message. `BindingList<T>` was rejected: it subscribes to `PropertyChanged` of every item on each search and is never released by long-lived items.
+
+## 2026-12-29 WPF: a search during a row edit waits for the end of the edit
+
+`FuzzyCollectionView.Apply` keeps the last query and applies it when the edit ends. **Why:** the view throws when it is filtered during an edit, and committing the edit from the helper loses the text typed in the cell.

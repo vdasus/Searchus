@@ -15,3 +15,11 @@
 ## Razor build in `Searchus.Demo.MudBlazor`: "The name 'Typo' does not exist in the current context"
 
 **Cause:** the project's root namespace `Searchus.Demo.MudBlazor` ends in `MudBlazor`; Razor emits `@using` directives inside the component's namespace, so `@using MudBlazor` resolves to `Searchus.Demo.MudBlazor`. **Fix:** in `_Imports.razor` write `@using global::MudBlazor`.
+
+## Avalonia: clicking a row of the `FuzzyComboBox` list closes the list without selecting
+
+**Cause:** the pressed `ListBoxItem` takes the focus, and `OnLostFocus` closes the list before `Tapped`. A nested style in the control theme (`^ /template/ ListBox#PART_ListBox ListBoxItem`) cannot prevent it: list rows are not template children of the themed control, so the selector never matches. **Fix:** set `Focusable = false` on each row in `ListBox.ContainerPrepared`.
+
+## WPF: `InvalidOperationException: 'DeferRefresh' is not allowed during an AddNew or EditItem transaction`
+
+**Cause:** a `DataGrid` row stays in edit while the user types in a search box that is in a `ToolBar`, or while a cell has a validation error. **Fix:** wait for the end of the edit (`PropertyChanged` of the view), then filter. Do not call `CommitEdit()` on the view: it ends the transaction but discards the text typed in the cell.

@@ -82,7 +82,13 @@ public partial class FuzzyComboBox<TItem>
         _filter.Items = Items?.ToList() ?? [];
         if (_open)
         {
+            var previousIndex = _active;
+            var previous = previousIndex >= 0 ? _results[previousIndex] : null;
             Filter();
+            if (previous is not null)
+            {
+                RestoreActive(previous.Item, previousIndex);
+            }
         }
 
         if (!_valueSeen || !EqualityComparer<TItem?>.Default.Equals(_value, Value))
@@ -90,6 +96,31 @@ public partial class FuzzyComboBox<TItem>
             _valueSeen = true;
             _value = Value;
             _text = _value is null ? string.Empty : TextOf(_value) ?? string.Empty;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override Task OnParametersSetAsync() =>
+        // Virtualize keeps the rows it has already loaded until it is told to read them again.
+        _open && _virtualize is not null ? _virtualize.RefreshDataAsync() : Task.CompletedTask;
+
+    /// <summary>Keeps the row the user moved to when the parent renders again, so that Enter selects what was highlighted.</summary>
+    private void RestoreActive(TItem item, int previousIndex)
+    {
+        var comparer = EqualityComparer<TItem>.Default;
+        if (previousIndex < _results.Count && comparer.Equals(_results[previousIndex].Item, item))
+        {
+            _active = previousIndex;
+            return;
+        }
+
+        for (var i = 0; i < _results.Count; i++)
+        {
+            if (comparer.Equals(_results[i].Item, item))
+            {
+                _active = i;
+                return;
+            }
         }
     }
 

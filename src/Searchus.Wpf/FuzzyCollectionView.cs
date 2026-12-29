@@ -17,6 +17,8 @@ public static class FuzzyCollectionView
     /// (<see cref="ListCollectionView.CustomSort"/> or <see cref="CollectionView.SortDescriptions"/>) is replaced by the
     /// score order while a query is active. An empty query restores the application's filter and sort.
     /// Items added to the source while a query is active are shown when they match.
+    /// While an item of the view is being edited or added (<see cref="ListCollectionView.IsEditingItem"/>,
+    /// <see cref="ListCollectionView.IsAddingNew"/>), a view cannot be filtered: the last query is applied when the edit ends.
     /// </summary>
     /// <param name="view">The view, for example <c>(ListCollectionView)CollectionViewSource.GetDefaultView(list)</c>.</param>
     /// <param name="query">The query text.</param>
@@ -30,6 +32,14 @@ public static class FuzzyCollectionView
         }
 
         var state = States.GetValue(view, _ => new State());
+        if (view.IsEditingItem || view.IsAddingNew)
+        {
+            // Ending the edit from here would discard the text typed in a DataGrid cell.
+            state.ApplyAfterEdit(view, () => Apply(view, query, selectors!));
+            return view.Count;
+        }
+
+        state.CancelPending();
         state.CaptureApplicationSettings(view);
 
         var searcher = selectors is null || selectors.Length == 0
@@ -85,13 +95,44 @@ public static class FuzzyCollectionView
     {
         private Predicate<object>? _writtenFilter;
         private IComparer? _writtenSort;
-        private bool _writtenSortDescriptions;
+        private Action? _pending;
+        private bool _waiting;
+        private SortDescription[] _writtenSortDescriptions = [];
 
         public Predicate<object>? AppFilter { get; private set; }
 
         public IComparer? AppSort { get; private set; }
 
         public SortDescription[] AppSortDescriptions { get; private set; } = [];
+
+        /// <summary>Runs <paramref name="apply"/> when the current edit of the view ends; a later call replaces it.</summary>
+        public void ApplyAfterEdit(ListCollectionView view, Action apply)
+        {
+            _pending = apply;
+            if (_waiting)
+            {
+                return;
+            }
+
+            _waiting = true;
+            var source = (INotifyPropertyChanged)view;
+            source.PropertyChanged += OnViewPropertyChanged;
+
+            void OnViewPropertyChanged(object? sender, PropertyChangedEventArgs e)
+            {
+                if (view.IsEditingItem || view.IsAddingNew)
+                {
+                    return;
+                }
+
+                source.PropertyChanged -= OnViewPropertyChanged;
+                _waiting = false;
+                // The view raises the event in the middle of its commit: filter it only after that has finished.
+                view.Dispatcher.BeginInvoke(new Action(() => _pending?.Invoke()));
+            }
+        }
+
+        public void CancelPending() => _pending = null;
 
         /// <summary>A filter or sort that differs from what this class wrote last was set by the application.</summary>
         public void CaptureApplicationSettings(ListCollectionView view)
@@ -101,7 +142,7 @@ public static class FuzzyCollectionView
                 AppFilter = view.Filter;
             }
 
-            if (!ReferenceEquals(view.CustomSort, _writtenSort) || (view.CustomSort is null && !_writtenSortDescriptions))
+            if (!ReferenceEquals(view.CustomSort, _writtenSort) || (view.CustomSort is null && !view.SortDescriptions.SequenceEqual(_writtenSortDescriptions)))
             {
                 AppSort = view.CustomSort;
                 AppSortDescriptions = view.CustomSort is null ? view.SortDescriptions.ToArray() : [];
@@ -112,7 +153,7 @@ public static class FuzzyCollectionView
         {
             _writtenFilter = view.Filter;
             _writtenSort = view.CustomSort;
-            _writtenSortDescriptions = view.CustomSort is null && view.SortDescriptions.Count > 0;
+            _writtenSortDescriptions = view.SortDescriptions.ToArray();
         }
     }
 

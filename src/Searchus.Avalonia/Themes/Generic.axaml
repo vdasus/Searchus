@@ -43,8 +43,5 @@
         </Panel>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^ /template/ ListBox#PART_ListBox ListBoxItem">
-      <Setter Property="Focusable" Value="False" />
-    </Style>
   </ControlTheme>
 </ResourceDictionary>

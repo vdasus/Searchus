@@ -60,6 +60,9 @@ using var gridSearch = FuzzySearch.Attach(searchTextBox, bindingSource, rows,
     r => r.Name, r => r.Path);                                       // dataGridView.DataSource = bindingSource
 ```
 
+Rows of the searched grid can be edited, but not added or deleted through the grid: it shows a temporary list of matches,
+and the next search would discard the change. Change your own list and set `gridSearch.Items`.
+
 ### WPF
 
 ```xml
@@ -149,7 +152,8 @@ Run `dotnet run -c Release --project benchmarks/Searchus.Benchmarks`.
   submits the form; no `ValueExpression` (EditForm validation).
 - WPF behavior needs an `IList` items source (its default view is a `ListCollectionView`); other controls bound
   to the same source share the filtered view. A filter the application set on the view is kept; its sort is
-  replaced by the score order while a query is active and restored afterwards. `DisplayMemberPath` supports
+  replaced by the score order while a query is active and restored afterwards. While a row is being edited or added,
+  the search waits and the last query is applied when the edit ends. `DisplayMemberPath` supports
   plain dotted property paths.
 
 ## Credits

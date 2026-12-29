@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Threading;
 using Searchus.Wpf;
 
 namespace Searchus.Windows.Tests;
@@ -100,6 +101,76 @@ public sealed class WpfTests
 
         view.Cast<Row>().Select(r => r.Name).Should().Equal("report", "drobs", "beta", "alpha");
     });
+
+    [Fact]
+    public void Collection_view_helper_restores_the_sort_the_application_set_last() => Sta.Run(() =>
+    {
+        var view = new ListCollectionView(TestData.Rows.ToList());
+        view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Row.Name), System.ComponentModel.ListSortDirection.Descending));
+        FuzzyCollectionView.Apply(view, "a", o => ((Row)o!).Name);
+        FuzzyCollectionView.Apply(view, "");
+
+        view.SortDescriptions.Clear();
+        view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(Row.Name), System.ComponentModel.ListSortDirection.Ascending));
+        FuzzyCollectionView.Apply(view, "a", o => ((Row)o!).Name);
+        FuzzyCollectionView.Apply(view, "");
+
+        view.Cast<Row>().Select(r => r.Name).Should().Equal("alpha", "beta", "drobs", "report");
+    });
+
+    [Theory]
+    [Trait("Priority", "High")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Collection_view_helper_waits_for_the_end_of_an_edit_and_applies_the_last_query(bool adding) => Sta.Run(() =>
+    {
+        var view = new ListCollectionView(new List<EditableRow> { new() { Name = "abc" }, new() { Name = "xyz" } });
+        if (adding)
+        {
+            ((EditableRow)view.AddNew()).Name = "x_new";
+        }
+        else
+        {
+            view.EditItem(view.GetItemAt(0));
+        }
+
+        FuzzyCollectionView.Apply(view, "abc", o => ((EditableRow)o!).Name);
+        FuzzyCollectionView.Apply(view, "x", o => ((EditableRow)o!).Name);
+        (view.IsEditingItem || view.IsAddingNew).Should().BeTrue("the search must not end the user's edit");
+
+        if (adding)
+        {
+            view.CommitNew();
+        }
+        else
+        {
+            view.CommitEdit();
+        }
+
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+        view.Cast<EditableRow>().Select(r => r.Name).Should().Equal(adding ? ["xyz", "x_new"] : ["xyz"]);
+    });
+
+    [Fact]
+    [Trait("Priority", "High")]
+    public void A_query_applied_after_the_edit_is_not_replaced_by_the_postponed_one() => Sta.Run(() =>
+    {
+        var view = new ListCollectionView(new List<EditableRow> { new() { Name = "abc" }, new() { Name = "xyz" } });
+        view.EditItem(view.GetItemAt(0));
+        FuzzyCollectionView.Apply(view, "abc", o => ((EditableRow)o!).Name);
+        view.CommitEdit();
+
+        FuzzyCollectionView.Apply(view, "x", o => ((EditableRow)o!).Name);
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+        view.Cast<EditableRow>().Select(r => r.Name).Should().Equal("xyz");
+    });
+
+    public sealed class EditableRow
+    {
+        public string Name { get; set; } = string.Empty;
+    }
 
     [Fact]
     public void Collection_view_helper_shows_matching_items_added_while_query_is_active() => Sta.Run(() =>

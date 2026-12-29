@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -190,6 +191,70 @@ public sealed class FuzzyComboBoxTests
             box.SelectedItem.Should().Be(second);
             box.IsDropDownOpen.Should().BeFalse();
         });
+
+    [Fact]
+    [Trait("Category", "IntegrationTest")]
+    [Trait("Priority", "High")]
+    public Task ItemsSource_ChangeKeepsTheHighlightedRow()
+        => Ui.Run(() =>
+        {
+            var items = new ObservableCollection<string> { "aa", "ab", "ac" };
+            var (window, box) = Show(new FuzzyComboBox { ItemsSource = items });
+            Type(window, box, "a");
+            Press(window, Key.Down);
+
+            items.Insert(0, "a0");
+            Dispatcher.UIThread.RunJobs();
+            box.HighlightedIndex.Should().Be(2);
+            Press(window, Key.Enter);
+
+            box.SelectedItem.Should().Be("ab");
+        });
+
+    [Fact]
+    [Trait("Category", "IntegrationTest")]
+    [Trait("Priority", "High")]
+    public Task Mouse_ClickOnScrollBarDoesNotSelect()
+        => Ui.Run(() =>
+        {
+            var (box, list) = ShowOpenList();
+
+            Click(list.GetVisualDescendants().OfType<ScrollBar>().Single(b => b.Orientation == global::Avalonia.Layout.Orientation.Vertical), 0.7);
+
+            list.Scroll!.Offset.Y.Should().BeGreaterThan(0, "the click must reach the scroll bar");
+            box.IsDropDownOpen.Should().BeTrue();
+            box.SelectedItem.Should().BeNull();
+        });
+
+    [Fact]
+    [Trait("Category", "IntegrationTest")]
+    [Trait("Priority", "High")]
+    public Task Mouse_ClickOnRowSelectsIt()
+        => Ui.Run(() =>
+        {
+            var (box, list) = ShowOpenList();
+
+            Click(list.ContainerFromIndex(1)!, 0.5);
+
+            box.SelectedItem.Should().Be("file1");
+            box.IsDropDownOpen.Should().BeFalse();
+        });
+
+    private static (FuzzyComboBox Box, ListBox List) ShowOpenList()
+    {
+        var (window, box) = Show(new FuzzyComboBox { ItemsSource = Enumerable.Range(0, 1000).Select(i => $"file{i}").ToArray() });
+        Type(window, box, "file");
+        return (box, box.GetVisualDescendants().OfType<Popup>().Single().Child!.GetLogicalDescendants().OfType<ListBox>().Single());
+    }
+
+    private static void Click(Control target, double relativeY)
+    {
+        var root = TopLevel.GetTopLevel(target)!;
+        var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height * relativeY), root)!.Value;
+        root.MouseDown(point, MouseButton.Left);
+        root.MouseUp(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
 
     [Fact]
     [Trait("Category", "IntegrationTest")]

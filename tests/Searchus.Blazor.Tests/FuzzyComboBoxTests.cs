@@ -167,4 +167,40 @@ public sealed class FuzzyComboBoxTests : BunitContext
 
         OptionTexts(cut).Should().Equal("cherry");
     }
+
+    [Fact]
+    [Trait("Category", "Filtering")]
+    [Trait("Priority", "High")]
+    public void Items_changed_while_the_list_is_open_are_shown_and_enter_selects_the_highlighted_row()
+    {
+        string? selected = null;
+        var cut = RenderFruits(v => selected = v);
+        Input(cut).Click();
+        Input(cut).KeyDown(new KeyboardEventArgs { Key = "ArrowDown" });
+
+        string[] items = ["zero", .. Fruits];
+        cut.Render(ps => ps.Add(p => p.Items, items));
+
+        OptionTexts(cut).Should().Equal(items);
+        cut.Find("[role=option][aria-selected=true]").TextContent.Trim().Should().Be("apple");
+        Input(cut).KeyDown(new KeyboardEventArgs { Key = "Enter" });
+        selected.Should().Be("apple");
+    }
+
+    [Fact]
+    [Trait("Category", "Keyboard")]
+    [Trait("Priority", "High")]
+    public void Parent_render_keeps_the_active_row_among_equal_items()
+    {
+        string[] items = ["same", "same", "other"];
+        var cut = Render<FuzzyComboBox<string>>(ps => ps.Add(p => p.Items, items));
+        Input(cut).Click();
+        Input(cut).KeyDown(new KeyboardEventArgs { Key = "ArrowDown" });
+        var activeId = Input(cut).GetAttribute("aria-activedescendant");
+
+        cut.Render(ps => ps.Add(p => p.Items, items));
+
+        activeId.Should().EndWith("-1");
+        Input(cut).GetAttribute("aria-activedescendant").Should().Be(activeId);
+    }
 }
